@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Catalogue</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 30px;
+        }
+
+        main {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .book {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        .book h2 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Book Catalogue</h1>
+        <p>Browse the available books below.</p>
+
+        <div id="book-list">Loading books...</div>
+    </main>
+
+    <script>
+        // Request the books from our API
+        async function loadBooks() {
+            const bookList = document.getElementById('book-list');
+
+            try {
+                const response = await fetch('/api/books');
+
+                if (!response.ok) {
+                    throw new Error('Unable to retrieve books');
+                }
+
+                const books = await response.json();
+
+                // Display a message if there are no books
+                if (books.length === 0) {
+                    bookList.textContent = 'No books are currently available.';
+                    return;
+                }
+
+                // Create a list of books
+                books.forEach(book => {
+                    const bookElement = document.createElement('div');
+                    bookElement.className = 'book';
+
+                    const title = document.createElement('h2');
+                    title.textContent = book.title;
+
+                    const author = document.createElement('p');
+                    author.textContent = 'Author: ' + book.author;
+
+                    bookElement.appendChild(title);
+                    bookElement.appendChild(author);
+
+                    bookList.appendChild(bookElement);
+                });
+
+            } catch (error) {
+                bookList.textContent = 'Error loading books.';
+                console.error(error);
+            }
+        }
+
+        // Load the books when the page opens
+        loadBooks();
+    </script>
+</body>
+</html>
